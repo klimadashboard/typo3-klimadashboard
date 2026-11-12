@@ -20,6 +20,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      # actions/checkout recreates the pushed tag locally as a lightweight tag, so the tag
+      # message would be lost and the step below would read the commit message instead.
+      - name: Restore the annotated tag object
+        run: git fetch --force --tags origin
+
       - name: Check that ext_emconf.php matches the tag
         run: |
           version="${GITHUB_REF_NAME}"
@@ -29,7 +34,12 @@ jobs:
 
       - name: Get the release comment from the tag message
         run: |
-          comment=$(git tag -n99 -l "${version}" | sed "s/^${version}[ ]*//")
+          # %(contents) is the tag message as written, without the four-space indentation
+          # "git tag -n99" adds. Only an annotated tag has one, so anything else falls back.
+          comment=""
+          if [ "$(git cat-file -t "refs/tags/${version}" 2>/dev/null)" = "tag" ]; then
+            comment=$(git tag -l --format='%(contents)' "${version}")
+          fi
           if [ -z "${comment// }" ]; then comment="Release ${version}, see CHANGELOG.md"; fi
           {
             echo "comment<<EOF"
