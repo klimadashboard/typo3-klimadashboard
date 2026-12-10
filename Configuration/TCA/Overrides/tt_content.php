@@ -59,6 +59,7 @@ defined('TYPO3') or die();
                 'itemGroups' => [
                     'site' => $lll . 'chart.group.site',
                     'general' => $lll . 'chart.group.general',
+                    'embed' => $lll . 'chart.group.embed',
                 ],
                 'itemsProcFunc' => \Klimadashboard\Typo3\Form\ItemsProcFunc::class . '->charts',
                 'default' => '',
@@ -93,6 +94,7 @@ defined('TYPO3') or die();
                     'group' => $lll . 'region.group.group',
                     'state' => $lll . 'region.group.state',
                     'district' => $lll . 'region.group.district',
+                    'metropolitan_region' => $lll . 'region.group.metropolitan_region',
                     'other' => $lll . 'region.group.other',
                 ],
                 'itemsProcFunc' => \Klimadashboard\Typo3\Form\ItemsProcFunc::class . '->regions',
@@ -141,6 +143,15 @@ defined('TYPO3') or die();
                 'renderType' => 'klimadashboardChartPreview',
             ],
         ],
+        'tx_klimadashboard_hidetitle' => [
+            'label' => $lll . 'tt_content.tx_klimadashboard_hidetitle',
+            'description' => $lll . 'tt_content.tx_klimadashboard_hidetitle.description',
+            'config' => [
+                'type' => 'check',
+                'renderType' => 'checkboxToggle',
+                'default' => 0,
+            ],
+        ],
         'tx_klimadashboard_hidetext' => [
             'label' => $lll . 'tt_content.tx_klimadashboard_hidetext',
             'config' => [
@@ -155,6 +166,13 @@ defined('TYPO3') or die();
             'config' => $typo3Version >= 12
                 ? ['type' => 'number', 'size' => 10, 'range' => ['lower' => 0, 'upper' => 3000], 'default' => 0]
                 : ['type' => 'input', 'size' => 10, 'eval' => 'int', 'range' => ['lower' => 0, 'upper' => 3000], 'default' => 0],
+        ],
+        'tx_klimadashboard_maxwidth' => [
+            'label' => $lll . 'tt_content.tx_klimadashboard_maxwidth',
+            'description' => $lll . 'tt_content.tx_klimadashboard_maxwidth.description',
+            'config' => $typo3Version >= 12
+                ? ['type' => 'number', 'size' => 10, 'range' => ['lower' => 0, 'upper' => 4000], 'default' => 0]
+                : ['type' => 'input', 'size' => 10, 'eval' => 'int', 'range' => ['lower' => 0, 'upper' => 4000], 'default' => 0],
         ],
         'tx_klimadashboard_consent' => [
             'label' => $lll . 'tt_content.tx_klimadashboard_consent',
@@ -183,7 +201,7 @@ defined('TYPO3') or die();
     ];
     $GLOBALS['TCA']['tt_content']['palettes']['klimadashboard_display'] = [
         'label' => $lll . 'palette.display',
-        'showitem' => 'tx_klimadashboard_skin, tx_klimadashboard_hidetext, --linebreak--, tx_klimadashboard_height, tx_klimadashboard_consent',
+        'showitem' => 'tx_klimadashboard_skin, --linebreak--, tx_klimadashboard_hidetitle, tx_klimadashboard_hidetext, --linebreak--, tx_klimadashboard_height, tx_klimadashboard_maxwidth, --linebreak--, tx_klimadashboard_consent',
     ];
 
     $GLOBALS['TCA']['tt_content']['types']['klimadashboard_chart'] = [

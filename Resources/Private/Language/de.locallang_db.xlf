@@ -12,8 +12,8 @@
 				<target>Bindet eine Grafik von klimadashboard.de, .at oder .org ein.</target>
 			</trans-unit>
 			<trans-unit id="tab.chart" resname="tab.chart" approved="yes">
-				<source>Chart</source>
-				<target>Grafik</target>
+				<source>Chart or embed</source>
+				<target>Grafik oder Einbettung</target>
 			</trans-unit>
 			<trans-unit id="palette.source" resname="palette.source" approved="yes">
 				<source>Source</source>
@@ -40,12 +40,12 @@
 				<target>Standard (Erweiterungskonfiguration)</target>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_chart" resname="tt_content.tx_klimadashboard_chart" approved="yes">
-				<source>Chart</source>
-				<target>Grafik</target>
+				<source>Chart or embed</source>
+				<target>Grafik oder Einbettung</target>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_chart.description" resname="tt_content.tx_klimadashboard_chart.description" approved="yes">
-				<source>List loaded from Klimadashboard and cached.</source>
-				<target>Liste wird von Klimadashboard geladen und zwischengespeichert.</target>
+				<source>List loaded from Klimadashboard and cached. Besides the charts it holds the embeds maintained in Directus.</source>
+				<target>Liste wird von Klimadashboard geladen und zwischengespeichert. Neben den Grafiken enthält sie die in Directus gepflegten Einbettungen.</target>
 			</trans-unit>
 			<trans-unit id="chart.select" resname="chart.select" approved="yes">
 				<source>– Please select a chart –</source>
@@ -58,6 +58,10 @@
 			<trans-unit id="chart.group.general" resname="chart.group.general" approved="yes">
 				<source>Charts for all sites</source>
 				<target>Grafiken für alle Seiten</target>
+			</trans-unit>
+			<trans-unit id="chart.group.embed" resname="chart.group.embed" approved="yes">
+				<source>Other embeds</source>
+				<target>Weitere Einbettungen</target>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_language" resname="tt_content.tx_klimadashboard_language" approved="yes">
 				<source>Language</source>
@@ -99,6 +103,10 @@
 				<source>Districts and independent cities</source>
 				<target>Landkreise und kreisfreie Städte</target>
 			</trans-unit>
+			<trans-unit id="region.group.metropolitan_region" resname="region.group.metropolitan_region" approved="yes">
+				<source>Metropolitan regions</source>
+				<target>Metropolregionen</target>
+			</trans-unit>
 			<trans-unit id="region.group.other" resname="region.group.other" approved="yes">
 				<source>Other</source>
 				<target>Weitere</target>
@@ -139,9 +147,21 @@
 				<source>This chart has no further options.</source>
 				<target>Diese Grafik hat keine weiteren Optionen.</target>
 			</trans-unit>
+			<trans-unit id="options.route" resname="options.route" approved="yes">
+				<source>The parameters of this embed are part of its route in Directus.</source>
+				<target>Die Parameter dieser Einbettung stehen in ihrer Route in Directus.</target>
+			</trans-unit>
 			<trans-unit id="options.default" resname="options.default" approved="yes">
 				<source>Default (%s)</source>
 				<target>Standard (%s)</target>
+			</trans-unit>
+			<trans-unit id="tt_content.tx_klimadashboard_hidetitle" resname="tt_content.tx_klimadashboard_hidetitle" approved="yes">
+				<source>Hide headline</source>
+				<target>Überschrift ausblenden</target>
+			</trans-unit>
+			<trans-unit id="tt_content.tx_klimadashboard_hidetitle.description" resname="tt_content.tx_klimadashboard_hidetitle.description" approved="yes">
+				<source>Hides the chart's title and its summarising sentence, e.g. when the page already has a heading.</source>
+				<target>Blendet Titel und zusammenfassenden Satz der Grafik aus, z. B. wenn die Seite schon eine Überschrift hat.</target>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_hidetext" resname="tt_content.tx_klimadashboard_hidetext" approved="yes">
 				<source>Hide explanatory text</source>
@@ -154,6 +174,14 @@
 			<trans-unit id="tt_content.tx_klimadashboard_height.description" resname="tt_content.tx_klimadashboard_height.description" approved="yes">
 				<source>0 = height adapts to the chart automatically.</source>
 				<target>0 = Höhe passt sich automatisch an die Grafik an.</target>
+			</trans-unit>
+			<trans-unit id="tt_content.tx_klimadashboard_maxwidth" resname="tt_content.tx_klimadashboard_maxwidth" approved="yes">
+				<source>Maximum width (px)</source>
+				<target>Maximale Breite (px)</target>
+			</trans-unit>
+			<trans-unit id="tt_content.tx_klimadashboard_maxwidth.description" resname="tt_content.tx_klimadashboard_maxwidth.description" approved="yes">
+				<source>0 = the element uses the full width of its column. Above that width the embed stays centred.</source>
+				<target>0 = das Element nutzt die volle Breite seiner Spalte. Darüber bleibt die Einbettung zentriert.</target>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_consent" resname="tt_content.tx_klimadashboard_consent" approved="yes">
 				<source>Load on click</source>
@@ -216,12 +244,16 @@
 				<target>Angebotene Länder in der Regionsauswahl</target>
 			</trans-unit>
 			<trans-unit id="extconf.skins" resname="extconf.skins" approved="yes">
-				<source>Design skins (id:Label, comma separated); merged with the list from Klimadashboard</source>
-				<target>Design-Skins (id:Bezeichnung, kommagetrennt); ergänzt die Liste von Klimadashboard</target>
+				<source>Additional design skins (id:Label, comma separated); override the list from Klimadashboard</source>
+				<target>Zusätzliche Design-Skins (id:Bezeichnung, kommagetrennt); überschreiben die Liste von Klimadashboard</target>
 			</trans-unit>
 			<trans-unit id="extconf.fetchSkins" resname="extconf.fetchSkins" approved="yes">
-				<source>Load available skins from Klimadashboard (/api/skins; not deployed yet)</source>
-				<target>Verfügbare Skins von Klimadashboard laden (/api/skins; noch nicht verfügbar)</target>
+				<source>Load the list of skins from Klimadashboard (/api/skins)</source>
+				<target>Liste der Skins von Klimadashboard laden (/api/skins)</target>
+			</trans-unit>
+			<trans-unit id="extconf.embedsCollection" resname="extconf.embedsCollection" approved="yes">
+				<source>Directus collection the additional embeds are read from (empty = off)</source>
+				<target>Directus-Collection, aus der die zusätzlichen Einbettungen gelesen werden (leer = aus)</target>
 			</trans-unit>
 			<trans-unit id="extconf.consent" resname="extconf.consent" approved="yes">
 				<source>Load charts only after a click (two-click privacy mode) by default</source>

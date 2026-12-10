@@ -41,8 +41,13 @@ class ChartPreviewRenderer extends StandardContentPreviewRenderer
         $lines = [];
         $region = $urlBuilder->getRegion($row);
         $regionName = $region !== '' ? ($api->getRegions()[$region]['name'] ?? $region) : '';
-        $title = $api->getChartTitle($chartId, $language, $regionName) ?: $chartId;
-        $lines[] = '<strong>' . htmlspecialchars($title) . '</strong>';
+        if ($chartId[0] === '/') {
+            // A route from Directus instead of a chart
+            $title = (string)($api->getEmbeds($language)[EmbedUrlBuilder::normalizeRoute($chartId)]['label'] ?? '');
+        } else {
+            $title = $api->getChartTitle($chartId, $language, $regionName);
+        }
+        $lines[] = '<strong>' . htmlspecialchars($title !== '' ? $title : $chartId) . '</strong>';
 
         if ($region !== '') {
             $lines[] = htmlspecialchars($languageService->sL(self::LLL . 'tt_content.tx_klimadashboard_region')) . ': ' . htmlspecialchars($regionName);
@@ -51,6 +56,11 @@ class ChartPreviewRenderer extends StandardContentPreviewRenderer
         if ($skin !== '') {
             $lines[] = htmlspecialchars($languageService->sL(self::LLL . 'tt_content.tx_klimadashboard_skin')) . ': '
                 . htmlspecialchars($api->getSkins()[$skin] ?? $skin);
+        }
+        $maxWidth = (int)($row['tx_klimadashboard_maxwidth'] ?? 0);
+        if ($maxWidth > 0) {
+            $lines[] = htmlspecialchars($languageService->sL(self::LLL . 'tt_content.tx_klimadashboard_maxwidth'))
+                . ': ' . $maxWidth . '&nbsp;px';
         }
         $url = $urlBuilder->build($row, $language);
         $lines[] = '<a href="' . htmlspecialchars($url) . '" target="_blank" rel="noopener noreferrer">'

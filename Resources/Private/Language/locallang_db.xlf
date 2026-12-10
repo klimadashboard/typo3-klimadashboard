@@ -31,10 +31,10 @@
 				<source>Default (extension configuration)</source>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_chart" resname="tt_content.tx_klimadashboard_chart">
-				<source>Chart</source>
+				<source>Chart or embed</source>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_chart.description" resname="tt_content.tx_klimadashboard_chart.description">
-				<source>List loaded from Klimadashboard and cached.</source>
+				<source>List loaded from Klimadashboard and cached. Besides the charts it holds the embeds maintained in Directus.</source>
 			</trans-unit>
 			<trans-unit id="chart.select" resname="chart.select">
 				<source>– Please select a chart –</source>
@@ -44,6 +44,9 @@
 			</trans-unit>
 			<trans-unit id="chart.group.general" resname="chart.group.general">
 				<source>Charts for all sites</source>
+			</trans-unit>
+			<trans-unit id="chart.group.embed" resname="chart.group.embed">
+				<source>Other embeds</source>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_language" resname="tt_content.tx_klimadashboard_language">
 				<source>Language</source>
@@ -75,6 +78,9 @@
 			<trans-unit id="region.group.district" resname="region.group.district">
 				<source>Districts and independent cities</source>
 			</trans-unit>
+			<trans-unit id="region.group.metropolitan_region" resname="region.group.metropolitan_region">
+				<source>Metropolitan regions</source>
+			</trans-unit>
 			<trans-unit id="region.group.other" resname="region.group.other">
 				<source>Other</source>
 			</trans-unit>
@@ -105,8 +111,17 @@
 			<trans-unit id="options.none" resname="options.none">
 				<source>This chart has no further options.</source>
 			</trans-unit>
+			<trans-unit id="options.route" resname="options.route">
+				<source>The parameters of this embed are part of its route in Directus.</source>
+			</trans-unit>
 			<trans-unit id="options.default" resname="options.default">
 				<source>Default (%s)</source>
+			</trans-unit>
+			<trans-unit id="tt_content.tx_klimadashboard_hidetitle" resname="tt_content.tx_klimadashboard_hidetitle">
+				<source>Hide headline</source>
+			</trans-unit>
+			<trans-unit id="tt_content.tx_klimadashboard_hidetitle.description" resname="tt_content.tx_klimadashboard_hidetitle.description">
+				<source>Hides the chart's title and its summarising sentence, e.g. when the page already has a heading.</source>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_hidetext" resname="tt_content.tx_klimadashboard_hidetext">
 				<source>Hide explanatory text</source>
@@ -116,6 +131,12 @@
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_height.description" resname="tt_content.tx_klimadashboard_height.description">
 				<source>0 = height adapts to the chart automatically.</source>
+			</trans-unit>
+			<trans-unit id="tt_content.tx_klimadashboard_maxwidth" resname="tt_content.tx_klimadashboard_maxwidth">
+				<source>Maximum width (px)</source>
+			</trans-unit>
+			<trans-unit id="tt_content.tx_klimadashboard_maxwidth.description" resname="tt_content.tx_klimadashboard_maxwidth.description">
+				<source>0 = the element uses the full width of its column. Above that width the embed stays centred.</source>
 			</trans-unit>
 			<trans-unit id="tt_content.tx_klimadashboard_consent" resname="tt_content.tx_klimadashboard_consent">
 				<source>Load on click</source>
@@ -163,10 +184,13 @@
 				<source>Countries offered in the region select</source>
 			</trans-unit>
 			<trans-unit id="extconf.skins" resname="extconf.skins">
-				<source>Design skins (id:Label, comma separated); merged with the list from Klimadashboard</source>
+				<source>Additional design skins (id:Label, comma separated); override the list from Klimadashboard</source>
 			</trans-unit>
 			<trans-unit id="extconf.fetchSkins" resname="extconf.fetchSkins">
-				<source>Load available skins from Klimadashboard (/api/skins; not deployed yet)</source>
+				<source>Load the list of skins from Klimadashboard (/api/skins)</source>
+			</trans-unit>
+			<trans-unit id="extconf.embedsCollection" resname="extconf.embedsCollection">
+				<source>Directus collection the additional embeds are read from (empty = off)</source>
 			</trans-unit>
 			<trans-unit id="extconf.consent" resname="extconf.consent">
 				<source>Load charts only after a click (two-click privacy mode) by default</source>

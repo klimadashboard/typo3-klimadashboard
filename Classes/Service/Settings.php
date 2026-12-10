@@ -84,7 +84,7 @@ class Settings implements SingletonInterface
     /** @return string[] */
     public function getRegionLayers(): array
     {
-        return GeneralUtility::trimExplode(',', (string)($this->configuration['regionLayers'] ?? 'group,state,district'), true);
+        return GeneralUtility::trimExplode(',', (string)($this->configuration['regionLayers'] ?? 'group,state,district,metropolitan_region'), true);
     }
 
     /** @return string[] */
@@ -113,12 +113,28 @@ class Settings implements SingletonInterface
     }
 
     /**
-     * Off by default: GET /api/skins is not deployed on the Klimadashboard sites yet and
-     * answers 404, so asking for it would only cost a request per cache lifetime.
+     * Skins live in klimadashboard-core, which publishes them at GET /api/skins. While that
+     * endpoint is not deployed it answers 404, which is cached like a response, so asking for
+     * it costs one request per cache lifetime.
      */
     public function shouldFetchSkins(): bool
     {
-        return (bool)($this->configuration['fetchSkins'] ?? false);
+        return (bool)($this->configuration['fetchSkins'] ?? true);
+    }
+
+    /**
+     * Directus collection the additional embeds (routes that are not a chart) are read from.
+     * Empty switches the lookup off.
+     */
+    public function getEmbedsCollection(): string
+    {
+        return self::sanitizeCollection((string)($this->configuration['embedsCollection'] ?? 'embeds'));
+    }
+
+    private static function sanitizeCollection(string $name): string
+    {
+        $name = trim($name);
+        return preg_match('/^[a-zA-Z0-9_]+$/', $name) === 1 ? $name : '';
     }
 
     /**

@@ -46,7 +46,14 @@ class EmbedOptionsElement extends AbstractFormElement
         $html = '<input type="hidden" name="' . htmlspecialchars($name) . '[_]" value="">';
 
         if ($options === []) {
-            $message = $chartId === '' ? 'options.selectChart' : 'options.none';
+            if ($chartId === '') {
+                $message = 'options.selectChart';
+            } elseif ($chartId[0] === '/') {
+                // An embed that is not a chart: /api/embed-options knows only charts
+                $message = 'options.route';
+            } else {
+                $message = 'options.none';
+            }
             $html .= '<p class="text-body-secondary text-muted">' . htmlspecialchars($this->translate($message)) . '</p>';
         }
 

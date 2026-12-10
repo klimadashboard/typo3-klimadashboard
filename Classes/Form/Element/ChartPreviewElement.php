@@ -39,8 +39,10 @@ class ChartPreviewElement extends AbstractFormElement
         'tx_klimadashboard_region',
         'tx_klimadashboard_region_custom',
         'tx_klimadashboard_skin',
+        'tx_klimadashboard_hidetitle',
         'tx_klimadashboard_hidetext',
         'tx_klimadashboard_height',
+        'tx_klimadashboard_maxwidth',
         'tx_klimadashboard_options',
     ];
 
@@ -110,10 +112,15 @@ class ChartPreviewElement extends AbstractFormElement
         $html .= '<p class="klimadashboard-preview__empty" data-klimadashboard-preview-empty'
             . ($url !== '' ? ' hidden' : '') . '>'
             . htmlspecialchars($this->translate('preview.selectChart')) . '</p>';
+        // Rendered here as well as by the backend script, so the first paint is already right.
+        // The TYPO3 backend allows inline style attributes (style-src-attr 'unsafe-inline').
+        $maxWidth = (int)ItemsProcFunc::getRowValue($row, 'tx_klimadashboard_maxwidth');
+        $maxWidth = $maxWidth > 0 ? min($maxWidth, 4000) : 0;
         $html .= '<iframe class="klimadashboard-preview__frame" data-klimadashboard-preview-frame'
             . ' title="' . htmlspecialchars($this->translate('preview.frameTitle')) . '"'
             . ' src="' . htmlspecialchars($url) . '"'
             . ' height="' . $previewHeight . '"'
+            . ($maxWidth > 0 ? ' style="max-width:' . $maxWidth . 'px"' : '')
             . ' referrerpolicy="strict-origin-when-cross-origin" loading="lazy"'
             . ($url === '' ? ' hidden' : '') . '></iframe>';
         $html .= '<p class="klimadashboard-preview__note">' . htmlspecialchars($this->translate('preview.note')) . '</p>';

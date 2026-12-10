@@ -5,14 +5,17 @@ charts from [Klimadashboard](https://klimadashboard.org) (klimadashboard.de, .at
 
 - **Chart picker:** all published Klimadashboard charts, loaded from the public, read-only
   Klimadashboard API and cached (default 4 h, last good response kept if the API is down).
+- **Other embeds, without an extension update:** besides the charts, the picker offers embed routes
+  maintained in Directus (collection `embeds`), e.g. `/embed/maps/bundesland` or `/embed/electric-cars`.
+  A route may bring its own default parameters. New embeds are published in Directus, not shipped here.
 - **Settings per element:** Klimadashboard site (de/at/org), language (de/en or same as the page),
-  region (regional associations, states, districts and independent cities, or any region ID),
-  chart-specific options (e.g. *vehicle stock* vs. *new registrations*), design skin, hiding the explanatory text,
-  automatic or fixed height, click-to-load.
+  region (regional associations, states, districts, metropolitan regions, or any region ID),
+  chart-specific options (e.g. *vehicle stock* vs. *new registrations*), design skin, hiding the headline or the
+  explanatory text, automatic or fixed height, maximum width, click-to-load.
 - **Live preview while editing:** the Chart tab shows the chart as it will appear on the site and follows
-  the form — chart, region, options, skin, text and height — without saving. Can be switched off
-  (`backendPreview`).
-- **Editors need no HTML rights.** The page module shows a preview with chart, region and skin.
+  the form — chart, region, options, skin, headline, text, height and maximum width — without saving.
+  Can be switched off (`backendPreview`).
+- **Editors need no HTML rights.** The page module shows a preview with chart, region, skin and maximum width.
 - **Auto-height:** the chart's iframe reports its height through `postMessage`, and a small script in the
   extension resizes it (sender origin and frame are checked). No external scripts are loaded.
 - **Accessibility (WCAG 2.1 AA):** the iframe gets the chart title as an accessible name and a `lang`
@@ -37,17 +40,20 @@ Compatible with **TYPO3 11.5 LTS, 12.4 LTS, 13.4 LTS and 14.3 LTS**, PHP 7.4–8
 
 **Test status:** tested end to end on **TYPO3 11.5.41 (PHP 8.1), 12.4.45 (PHP 8.2), 13.4.37 (PHP 8.3) and
 14.3.10 (PHP 8.4)** with the DDEV setup below: frontend, auto-height, click-to-load, editing form, saving,
-page module preview, new content element wizard; on 12.4 and 13.4 also with the frontend Content Security
-Policy enforced. The code passes PHP 7.4 lint.
+page module preview, new content element wizard, the chart and region selects including the *Other embeds*
+and *Metropolitan regions* groups, maximum width in the frontend and in the live preview; on 12.4 and 13.4
+also with the frontend Content Security Policy enforced. The code passes PHP 7.4 lint.
 
 The full manual is in [`Documentation/`](Documentation/Index.rst) (rendered on docs.typo3.org after the
 first TER release); changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ### Known limitations (depend on klimadashboard-core)
 
-- `/api/skins` and the skin feature are not on production yet, so `fetchSkins` is off by default. Until
-  they are deployed, the skin select shows the configured `skins` list and the `skin` parameter has no
-  visible effect.
+- **Skins are built in klimadashboard-core, on the `feat/regions` branch, and not deployed yet.** There
+  a skin is code (`src/lib/skins/`: fonts, self-hosted font files, logos, accent colours), `Card.svelte`
+  reads `?skin=`, and `GET /api/skins` publishes the list as `[{id, label}]` — exactly what this
+  extension's `fetchSkins` reads. Until that branch is live, `/api/skins` answers 404 (checked on .de,
+  .at and .org), the select shows only what the `skins` setting holds, and `?skin=` has no effect.
 - If `/api/embed-options` is unreachable, options already stored on an element are listed and kept when it is saved.
 - `lang=en`: the embed route currently uses `lang` only for its server-rendered snapshot, so the interactive chart stays German.
 
@@ -77,12 +83,19 @@ frames and layouts follow your site.
 | `directusUrl` | `https://base.klimadashboard.org` | Public Klimadashboard data API (charts, regions) |
 | `cacheLifetime` | `14400` | Cache lifetime of API responses (s) |
 | `excludeChartTypes` | `test*` | Chart types hidden from the picker |
-| `regionLayers` / `regionCountries` | `group,state,district` / `DE,AT` | Regions offered in the region select |
-| `skins` | (empty) | Additional skins (`id:Label`, comma separated, e.g. `my-skin:My organisation`) |
-| `fetchSkins` | off | Also load the skin list from `GET <defaultSite>/api/skins` (not deployed yet) |
+| `regionLayers` / `regionCountries` | `group,state,district,metropolitan_region` / `DE,AT` | Regions offered in the region select |
+| `skins` | (empty) | Additional skins (`id:Label`, comma separated); override the list from Klimadashboard |
+| `fetchSkins` | on | Load the skin list from `GET <defaultSite>/api/skins` |
+| `embedsCollection` | `embeds` | Directus collection the non-chart embeds are read from (empty = off) |
 | `backendPreview` | on | Live preview of the chart in the editing form |
 | `consent` | off | Two-click mode for all elements (elements can override) |
 | `privacyUrl` | Klimadashboard privacy policy | Linked in the click-to-load notice |
+
+**Updating from 1.1.x:** TYPO3 keeps the extension configuration an installation has already saved, so
+the new `regionLayers` default does not reach it. To get the metropolitan regions in the region select,
+add `metropolitan_region` to `regionLayers` yourself (Admin Tools > Settings > Extension Configuration).
+`embedsCollection` and the new `fetchSkins` default are added automatically, because those keys did not
+exist before.
 
 Per site, use Page TSconfig, e.g. to preselect a skin and remove options:
 
@@ -90,6 +103,27 @@ Per site, use Page TSconfig, e.g. to preselect a skin and remove options:
 TCAdefaults.tt_content.tx_klimadashboard_skin = my-skin
 TCEFORM.tt_content.tx_klimadashboard_site.removeItems = at,org
 ```
+
+### Embeds in Directus
+
+The list of non-chart embeds is read from the Directus collection `embeds` on
+`base.klimadashboard.org` with the Public role, so a new embed needs no extension update and no change in
+TYPO3. Fields: `id` (manual string primary key, internal), `name`, optional `name_en`, `route`, optional
+`site` (`de`/`at`/`org`, empty = all), optional `status`.
+
+`route` is the path on the Klimadashboard site and must start with `/`, e.g. `/embed/maps/wind-power` or
+`/embed/maps/car-density?zoom=7`. Its query string holds the defaults for that embed — the only way to
+pass parameters, because *Chart options* are offered for charts only. `status` is optional: a row counts
+as published unless the field says otherwise; an empty status counts as published too (`published`,
+`active`, `visible`, `public`, `1`, `true`). `name`/`label`/`title` and `route`/`path`/`url` are accepted
+as alternatives.
+
+The **Public** policy needs read access to the collection (Settings > Access Policies > Public). The
+extension sends no `fields`, `filter` or `sort`, so extra fields in the collection do no harm. Changes
+appear after `cacheLifetime` (4 h by default) or a cache flush.
+
+Skins are **not** kept in Directus: a skin is fonts, logos and colours in klimadashboard-core, which
+publishes the list at `/api/skins`.
 
 The colours of the click-to-load notice are CSS custom properties (`--klimadashboard-consent-bg`,
 `--klimadashboard-button-bg`, …) in `Resources/Public/Css/embed.css` and can be overridden in the site CSS.
@@ -99,8 +133,18 @@ The colours of the click-to-load notice are CSS custom properties (`--klimadashb
 Each element renders an iframe pointing at the existing Klimadashboard embed route:
 
 ```
-https://klimadashboard.de/embed/<chartId>?auto=true&region=<regionId>&lang=de&skin=<skinId>&<chart options>
+https://klimadashboard.de/embed/<chartId>?auto=true&region=<regionId>&lang=de&skin=<skinId>&notitle=true&<chart options>
 ```
+
+If the element points at an embed from the `embeds` collection instead of a chart, the stored value is
+the route itself and is used in place of `/embed/<chartId>`:
+
+```
+https://klimadashboard.de/embed/maps/wind-power?auto=true&region=<regionId>&lang=de
+```
+
+Only absolute paths on the selected Klimadashboard site are accepted (no host, no scheme, no `..`), and
+parameters the route brings along are defaults that the element's own chart options can override.
 
 The extension uses these Klimadashboard endpoints (all public, read-only, no credentials):
 
@@ -108,7 +152,8 @@ The extension uses these Klimadashboard endpoints (all public, read-only, no cre
 |---|---|
 | `base.klimadashboard.org/items/charts` | Chart picker and iframe titles |
 | `base.klimadashboard.org/items/regions` | Region select |
-| `klimadashboard.*/api/skins` | Skin select (see `docs/embed-skins.md` in klimadashboard-core) |
+| `base.klimadashboard.org/items/embeds` | Embeds that are not a chart (`embedsCollection`) |
+| `klimadashboard.*/api/skins` | Skin select (`fetchSkins`) |
 | `klimadashboard.*/api/embed-options/<chartId>` | Chart-specific options (see `docs/embed-options.md` in klimadashboard-core) |
 
 If an endpoint is missing or unreachable, the extension falls back to the cached response or the

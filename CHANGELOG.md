@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.2.0 – 2026-12-10
+
+### Added
+
+- **Hide headline.** A new checkbox on the *Chart* tab suppresses the chart's own title and the
+  summarising sentence below it (`notitle=true` in the embed URL), for pages that already carry a
+  heading above the element. Independent of *Hide explanatory text*, which uses `showtext=false`.
+  The live preview in the editing form follows it like the other display settings, and the
+  embed link in the page module carries it.
+- **Maximum width (px).** A new field next to *Fixed height*. Above that width the embed stays
+  centred in its column; `0` (default) keeps the full width. The rule is written as a scoped
+  `<style>` block for that element, so it works under a strict frontend Content Security Policy,
+  and the live preview in the editing form applies it as well.
+- **Embeds that are not a chart.** The chart select now also offers routes maintained in the
+  Directus collection `embeds`, in their own group *Other embeds* — for example
+  `/embed/maps/wind-power` or `/embed/electric-cars`. A route may carry its own query string
+  (`/embed/maps/car-density?zoom=7`), whose parameters are defaults for that embed. New embeds are
+  published in Directus; the extension does not need an update for them. Routes are validated: only absolute paths on the selected Klimadashboard site are accepted,
+  never another host.
+
+### Changed
+
+- `regionLayers` now includes `metropolitan_region` by default, so the European Metropolitan Region
+  Nuremberg is selectable in the region select. TYPO3 keeps an extension configuration that was
+  saved once, so installations updating from 1.1.x have to add `metropolitan_region` to
+  `regionLayers` themselves.
+- `tt_content.tx_klimadashboard_chart` grew from 64 to 255 characters, because it now also stores
+  embed routes.
+- `fetchSkins` is on by default now. The skin list belongs to klimadashboard-core, which defines a
+  skin in code (fonts, logos, colours) and publishes it at `/api/skins`; the `skins` setting still
+  overrides that list. While the endpoint is not deployed it answers `404`, which is cached like a
+  response.
+- A Directus collection that does not exist or is not readable publicly answers `403`; that answer
+  is now cached like a `404` instead of being retried on every request.
+
 ## 1.1.0 – 2026-11-12
 
 ### Added

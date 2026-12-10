@@ -15,9 +15,12 @@ Features
 
 *   **Chart picker**: all published charts, loaded from the Klimadashboard API and
     cached. If the API is unreachable, the last good response is used.
+*   **Other embeds**: besides the charts, the picker offers Klimadashboard
+    blocks such as maps, maintained as routes in Directus. New ones need no
+    update of this extension.
 *   **Per element**: Klimadashboard site (de/at/org), language, region,
-    chart-specific options, design skin, hiding the explanatory text, automatic or
-    fixed height and click-to-load.
+    chart-specific options, design skin, hiding the headline or the explanatory
+    text, automatic or fixed height, maximum width and click-to-load.
 *   **Automatic height**: the chart reports its height, and the iframe adapts.
 *   **No HTML rights** needed for editors; the page module shows a preview.
 *   **Privacy**: no cookies, optional two-click mode. The embed reports the view

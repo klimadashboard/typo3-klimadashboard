@@ -10,7 +10,11 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 /**
  * Builds the Klimadashboard embed URL for a "Klimadashboard chart" content element.
  *
- * Contract (klimadashboard-core): /embed/<chartId>?auto=true&region=&lang=&skin=&showtext=&<chart options>
+ * Contract (klimadashboard-core): /embed/<chartId>?auto=true&region=&lang=&skin=&notitle=&showtext=&<chart options>
+ *
+ * The selected value is either a chart id, which becomes /embed/<chartId>, or a route that
+ * starts with a slash, which is used as it is. A route may carry its own query string
+ * ("/embed/maps/bundesland?zoom=6"); those parameters are defaults the element can override.
  */
 class EmbedUrlBuilder implements SingletonInterface
 {
@@ -31,12 +35,20 @@ class EmbedUrlBuilder implements SingletonInterface
      */
     public function build(array $row, string $pageLanguage): string
     {
-        $chartId = (string)($row['tx_klimadashboard_chart'] ?? '');
-        if (!preg_match('/^[0-9a-zA-Z-]+$/', $chartId)) {
+        $route = self::resolveRoute((string)($row['tx_klimadashboard_chart'] ?? ''));
+        if ($route === '') {
             return '';
         }
+        $path = $route;
+        $defaults = [];
+        $questionMark = strpos($route, '?');
+        if ($questionMark !== false) {
+            $path = substr($route, 0, $questionMark);
+            $defaults = self::parseOptions(substr($route, $questionMark + 1));
+        }
 
-        $parameters = [];
+        // The route's own parameters are defaults; everything below may overwrite them
+        $parameters = $defaults;
         if ((int)($row['tx_klimadashboard_height'] ?? 0) === 0) {
             $parameters['auto'] = 'true';
         }
@@ -49,6 +61,9 @@ class EmbedUrlBuilder implements SingletonInterface
         if ($skin !== '' && preg_match('/^[a-z0-9-]+$/', $skin)) {
             $parameters['skin'] = $skin;
         }
+        if (!empty($row['tx_klimadashboard_hidetitle'])) {
+            $parameters['notitle'] = 'true';
+        }
         if (!empty($row['tx_klimadashboard_hidetext'])) {
             $parameters['showtext'] = 'false';
         }
@@ -58,8 +73,56 @@ class EmbedUrlBuilder implements SingletonInterface
             }
         }
 
-        return $this->settings->getBaseUrl($this->getSite($row)) . '/embed/' . rawurlencode($chartId)
+        return $this->settings->getBaseUrl($this->getSite($row)) . $path
             . '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /**
+     * The path of an embed, from a chart id or from a route defined in Directus.
+     *
+     * @return string path, optionally with a query string, or '' if the value is not usable
+     */
+    public static function resolveRoute(string $value): string
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return '';
+        }
+        if ($value[0] !== '/') {
+            return preg_match('/^[0-9a-zA-Z-]+$/', $value) ? '/embed/' . rawurlencode($value) : '';
+        }
+        return self::normalizeRoute($value);
+    }
+
+    /**
+     * Validates a route from Directus: an absolute path on the Klimadashboard site, optionally
+     * with a query string. Everything else (host, scheme, "..", stray characters) is rejected,
+     * so a route can never point the iframe somewhere else.
+     */
+    public static function normalizeRoute(string $route): string
+    {
+        $route = trim($route);
+        // "//host/path" would be a protocol-relative URL, not a path
+        if ($route === '' || $route[0] !== '/' || strpos($route, '//') === 0) {
+            return '';
+        }
+        $query = '';
+        $questionMark = strpos($route, '?');
+        if ($questionMark !== false) {
+            $query = substr($route, $questionMark + 1);
+            $route = substr($route, 0, $questionMark);
+        }
+        if (!preg_match('#^(?:/[A-Za-z0-9._~-]+)+/?$#', $route)) {
+            return '';
+        }
+        foreach (explode('/', trim($route, '/')) as $segment) {
+            // No relative segments, so a route cannot climb out of the site
+            if ($segment === '.' || $segment === '..') {
+                return '';
+            }
+        }
+        $parameters = self::parseOptions($query);
+        return $route . ($parameters !== [] ? '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986) : '');
     }
 
     /**

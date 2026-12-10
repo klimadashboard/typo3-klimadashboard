@@ -56,7 +56,20 @@ class ItemsProcFunc
         usort($items, static function (array $a, array $b): int {
             return strnatcasecmp($a['label'], $b['label']);
         });
-        $this->addItems($params, $items, 'tx_klimadashboard_chart');
+
+        // Embeds that are not a chart, maintained in Directus; the stored value is their route
+        $embeds = [];
+        foreach ($this->api->getEmbeds($language) as $embed) {
+            if ($embed['site'] !== '' && $embed['site'] !== $site) {
+                continue;
+            }
+            $embeds[] = ['label' => $embed['label'], 'value' => $embed['route'], 'group' => 'embed'];
+        }
+        usort($embeds, static function (array $a, array $b): int {
+            return strnatcasecmp($a['label'], $b['label']);
+        });
+
+        $this->addItems($params, array_merge($items, $embeds), 'tx_klimadashboard_chart');
     }
 
     /**
@@ -64,13 +77,14 @@ class ItemsProcFunc
      */
     public function regions(array &$params): void
     {
+        $groups = ['group', 'state', 'district', 'metropolitan_region'];
         $items = [];
         foreach ($this->api->getRegions() as $region) {
             $details = array_filter([$region['layerLabel'], $region['country']]);
             $items[] = [
                 'label' => $region['name'] . ($details !== [] ? ' (' . implode(', ', $details) . ')' : ''),
                 'value' => $region['id'],
-                'group' => in_array($region['layer'], ['group', 'state', 'district'], true) ? $region['layer'] : 'other',
+                'group' => in_array($region['layer'], $groups, true) ? $region['layer'] : 'other',
             ];
         }
         $this->addItems($params, $items, 'tx_klimadashboard_region');

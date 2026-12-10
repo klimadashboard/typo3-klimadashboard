@@ -14,14 +14,17 @@ cacheLifetime = 14400
 # cat=API; type=string; label=LLL:EXT:klimadashboard/Resources/Private/Language/locallang_db.xlf:extconf.excludeChartTypes
 excludeChartTypes = test*
 # cat=API; type=string; label=LLL:EXT:klimadashboard/Resources/Private/Language/locallang_db.xlf:extconf.regionLayers
-regionLayers = group,state,district
+regionLayers = group,state,district,metropolitan_region
 # cat=API; type=string; label=LLL:EXT:klimadashboard/Resources/Private/Language/locallang_db.xlf:extconf.regionCountries
 regionCountries = DE,AT
 
 # cat=Skins; type=string; label=LLL:EXT:klimadashboard/Resources/Private/Language/locallang_db.xlf:extconf.skins
 skins =
 # cat=Skins; type=boolean; label=LLL:EXT:klimadashboard/Resources/Private/Language/locallang_db.xlf:extconf.fetchSkins
-fetchSkins = 0
+fetchSkins = 1
+
+# cat=Embeds; type=string; label=LLL:EXT:klimadashboard/Resources/Private/Language/locallang_db.xlf:extconf.embedsCollection
+embedsCollection = embeds
 
 # cat=Backend; type=boolean; label=LLL:EXT:klimadashboard/Resources/Private/Language/locallang_db.xlf:extconf.backendPreview
 backendPreview = 1

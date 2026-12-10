@@ -5,8 +5,11 @@
     <f:if condition="{klimadashboard.url}">
         <f:asset.css identifier="klimadashboard" href="EXT:klimadashboard/Resources/Public/Css/embed.css" />
         <f:asset.script identifier="klimadashboard" src="EXT:klimadashboard/Resources/Public/JavaScript/embed.js" defer="1" />
+        <f:if condition="{klimadashboard.style}">
+            <f:asset.css identifier="{klimadashboard.styleId}">{klimadashboard.style}</f:asset.css>
+        </f:if>
 
-        <div class="klimadashboard-embed" data-klimadashboard-origins="{klimadashboard.origins}">
+        <div class="{klimadashboard.classes}" data-klimadashboard-origins="{klimadashboard.origins}">
             <f:if condition="{klimadashboard.consent}">
                 <f:then>
                     <div class="klimadashboard-embed__consent" data-klimadashboard-consent>

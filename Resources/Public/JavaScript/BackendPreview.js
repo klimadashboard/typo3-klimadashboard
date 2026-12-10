@@ -24,10 +24,45 @@
 		region: 'tx_klimadashboard_region',
 		regionCustom: 'tx_klimadashboard_region_custom',
 		skin: 'tx_klimadashboard_skin',
+		hidetitle: 'tx_klimadashboard_hidetitle',
 		hidetext: 'tx_klimadashboard_hidetext',
 		height: 'tx_klimadashboard_height',
+		maxwidth: 'tx_klimadashboard_maxwidth',
 		options: 'tx_klimadashboard_options'
 	};
+
+	/*
+	 * Mirrors EmbedUrlBuilder::resolveRoute(): a chart id becomes /embed/<id>, a route from
+	 * Directus is used as it is, and anything that is not an absolute path is rejected.
+	 */
+	function resolveRoute(value) {
+		value = (value || '').trim();
+		if (!value) {
+			return '';
+		}
+		if (value.charAt(0) !== '/') {
+			return /^[0-9a-zA-Z-]+$/.test(value) ? '/embed/' + encodeURIComponent(value) : '';
+		}
+		if (value.indexOf('//') === 0) {
+			return '';
+		}
+		var query = '';
+		var mark = value.indexOf('?');
+		if (mark !== -1) {
+			query = value.slice(mark + 1);
+			value = value.slice(0, mark);
+		}
+		if (!/^(?:\/[A-Za-z0-9._~-]+)+\/?$/.test(value)) {
+			return '';
+		}
+		var segments = value.split('/');
+		for (var i = 0; i < segments.length; i++) {
+			if (segments[i] === '.' || segments[i] === '..') {
+				return '';
+			}
+		}
+		return value + (query ? '?' + query : '');
+	}
 
 	function parseJson(value, fallback) {
 		try {
@@ -79,8 +114,8 @@
 			return readValue(prefix + '[' + FIELDS[key] + ']');
 		};
 
-		var chart = field('chart');
-		if (!/^[0-9a-zA-Z-]+$/.test(chart)) {
+		var route = resolveRoute(field('chart'));
+		if (!route) {
 			return '';
 		}
 		var site = sites[field('site')] ? field('site') : defaultSite;
@@ -91,7 +126,16 @@
 
 		// No "auto": the preview uses a fixed height so the embed does not post its height
 		// to the window, which FormEngine rejects with an uncaught error.
+		var path = route;
 		var params = new URLSearchParams();
+		var mark = route.indexOf('?');
+		if (mark !== -1) {
+			// Parameters the route brings along are defaults the fields below may overwrite
+			path = route.slice(0, mark);
+			new URLSearchParams(route.slice(mark + 1)).forEach(function (value, key) {
+				params.set(key, value);
+			});
+		}
 		var region = (field('regionCustom') || '').trim() || field('region');
 		if (/^[0-9a-zA-Z-]+$/.test(region)) {
 			params.set('region', region);
@@ -100,6 +144,9 @@
 		var skin = field('skin');
 		if (/^[a-z0-9-]+$/.test(skin)) {
 			params.set('skin', skin);
+		}
+		if (field('hidetitle') && field('hidetitle') !== '0') {
+			params.set('notitle', 'true');
 		}
 		if (field('hidetext') && field('hidetext') !== '0') {
 			params.set('showtext', 'false');
@@ -113,7 +160,7 @@
 			}
 		}
 
-		return base + '/embed/' + encodeURIComponent(chart) + '?' + params.toString();
+		return base + path + '?' + params.toString();
 	}
 
 	function refresh(container) {
@@ -142,6 +189,10 @@
 		var height = parseInt(readValue((container.getAttribute('data-klimadashboard-prefix') || '')
 			+ '[' + FIELDS.height + ']'), 10) || 0;
 		frame.style.height = (height > 0 ? height : fallback) + 'px';
+
+		var maxWidth = parseInt(readValue((container.getAttribute('data-klimadashboard-prefix') || '')
+			+ '[' + FIELDS.maxwidth + ']'), 10) || 0;
+		frame.style.maxWidth = maxWidth > 0 ? maxWidth + 'px' : '';
 	}
 
 	function refreshAll() {

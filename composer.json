@@ -1,7 +1,7 @@
 {
 	"name": "klimadashboard/typo3-klimadashboard",
 	"type": "typo3-cms-extension",
-	"description": "Embed charts from Klimadashboard (klimadashboard.de / .at / .org) as TYPO3 content elements: chart picker, region, language, design skin, auto-height, DSGVO-friendly.",
+	"description": "Embed charts and other blocks from Klimadashboard (klimadashboard.de / .at / .org) as TYPO3 content elements: picker, region, language, design skin, auto-height, maximum width, DSGVO-friendly.",
 	"keywords": ["TYPO3", "extension", "klimadashboard", "climate", "charts", "embed"],
 	"homepage": "https://klimadashboard.org",
 	"license": "GPL-2.0-or-later",

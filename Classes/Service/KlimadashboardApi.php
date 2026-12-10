@@ -147,13 +147,15 @@ class KlimadashboardApi implements SingletonInterface, LoggerAwareInterface
     }
 
     /**
-     * Design skins: the configured list, merged with GET /api/skins from the default site.
+     * Design skins. They are defined in klimadashboard-core (fonts, logos, colours) and listed
+     * at GET /api/skins; the extension configuration is merged in afterwards and wins, so a
+     * skin can be renamed or added locally while the endpoint is not deployed.
      *
      * @return array<string, string> id => label
      */
     public function getSkins(): array
     {
-        $skins = $this->settings->getConfiguredSkins();
+        $skins = [];
         if ($this->settings->shouldFetchSkins()) {
             $url = $this->settings->getBaseUrl($this->settings->getDefaultSite()) . '/api/skins';
             foreach ((array)$this->fetchJson('skins', $url) as $skin) {
@@ -163,7 +165,93 @@ class KlimadashboardApi implements SingletonInterface, LoggerAwareInterface
                 }
             }
         }
+        foreach ($this->settings->getConfiguredSkins() as $id => $label) {
+            $skins[$id] = $label;
+        }
+        asort($skins, SORT_NATURAL | SORT_FLAG_CASE);
         return $skins;
+    }
+
+    /**
+     * Embeds that are not a chart: routes on the Klimadashboard site defined in Directus, so
+     * new ones can be published without updating this extension.
+     *
+     * @return array<string, array{route: string, label: string, site: string}> route => embed
+     */
+    public function getEmbeds(string $language = 'de'): array
+    {
+        $embeds = [];
+        foreach ($this->fetchCollection($this->settings->getEmbedsCollection()) as $row) {
+            $route = EmbedUrlBuilder::normalizeRoute((string)($row['route'] ?? $row['path'] ?? $row['url'] ?? ''));
+            if ($route === '') {
+                continue;
+            }
+            $site = strtolower(trim((string)($row['site'] ?? '')));
+            $embeds[$route] = [
+                'route' => $route,
+                'label' => self::readLabel($row, $language) ?: $route,
+                'site' => in_array($site, Settings::SITES, true) ? $site : '',
+            ];
+        }
+        return $embeds;
+    }
+
+    /**
+     * Rows of a Directus collection the editors maintain themselves. No fields, sort or filter
+     * are requested, because the collection is created by hand and Directus answers 400 for a
+     * field it does not know; unpublished rows are dropped here instead.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function fetchCollection(string $collection): array
+    {
+        if ($collection === '') {
+            return [];
+        }
+        $url = $this->settings->getDirectusUrl() . '/items/' . rawurlencode($collection) . '?limit=-1';
+        $rows = [];
+        foreach ((array)($this->fetchJson('collection_' . $collection, $url)['data'] ?? []) as $row) {
+            if (is_array($row) && self::isPublished($row)) {
+                $rows[] = $row;
+            }
+        }
+        return $rows;
+    }
+
+    /**
+     * A row counts as published unless its status field says otherwise, so a collection
+     * without a status field, or with the field left empty, works too.
+     *
+     * @param array<string, mixed> $row
+     */
+    private static function isPublished(array $row): bool
+    {
+        if (!isset($row['status']) || !is_scalar($row['status'])) {
+            return true;
+        }
+        $status = strtolower(trim((string)$row['status']));
+        return $status === ''
+            || in_array($status, ['published', 'active', 'visible', 'public', '1', 'true'], true);
+    }
+
+    /**
+     * Label of a Directus row: "name", with "label" and "title" accepted as alternatives and
+     * a "_en" suffix for the English backend language.
+     *
+     * @param array<string, mixed> $row
+     */
+    private static function readLabel(array $row, string $language): string
+    {
+        $keys = ['name', 'label', 'title'];
+        if ($language === 'en') {
+            $keys = ['name_en', 'label_en', 'title_en', 'name', 'label', 'title'];
+        }
+        foreach ($keys as $key) {
+            if (isset($row[$key]) && is_scalar($row[$key]) && trim((string)$row[$key]) !== '') {
+                return trim((string)$row[$key]);
+            }
+        }
+        return '';
     }
 
     /**
@@ -229,8 +317,10 @@ class KlimadashboardApi implements SingletonInterface, LoggerAwareInterface
                     }
                     return $data;
                 }
-            } elseif ($response->getStatusCode() === 404) {
-                // e.g. a core version without this endpoint: cache the miss like a response
+            } elseif (in_array($response->getStatusCode(), [401, 403, 404], true)) {
+                // No such endpoint, or a Directus collection that does not exist or is not
+                // readable without a token: cache the miss like a response instead of asking
+                // again on every request
                 if ($this->cache !== null) {
                     $this->cache->set($cacheKey, [], [], $this->settings->getCacheLifetime());
                 }

@@ -37,8 +37,19 @@ class EmbedProcessor implements DataProcessorInterface
 
         $api = GeneralUtility::makeInstance(KlimadashboardApi::class);
         $regionName = $api->getRegions()[$urlBuilder->getRegion($row)]['name'] ?? '';
-        $title = $chartId !== '' ? $api->getChartTitle($chartId, $language, $regionName) : '';
+        if ($chartId !== '' && $chartId[0] === '/') {
+            // A route from Directus instead of a chart: its own name is the iframe title
+            $route = EmbedUrlBuilder::normalizeRoute($chartId);
+            $title = (string)($api->getEmbeds($language)[$route]['label'] ?? '');
+        } else {
+            $title = $chartId !== '' ? $api->getChartTitle($chartId, $language, $regionName) : '';
+        }
         $baseUrl = $settings->getBaseUrl($site);
+
+        // 0 means the element uses the full width of its column
+        $maxWidth = (int)($row['tx_klimadashboard_maxwidth'] ?? 0);
+        $maxWidth = $maxWidth > 0 ? min($maxWidth, 4000) : 0;
+        $styleId = 'klimadashboard-embed-' . (int)($row['uid'] ?? 0);
 
         $processedData[(string)($processorConfiguration['as'] ?? 'klimadashboard')] = [
             'url' => $urlBuilder->build($row, $this->getPageLanguage($cObj)),
@@ -47,6 +58,12 @@ class EmbedProcessor implements DataProcessorInterface
             'autoHeight' => $height === 0,
             'height' => $height > 0 ? $height : 450,
             'consent' => $consent === '' ? $settings->isConsentEnabled() : $consent === 'on',
+            'maxWidth' => $maxWidth,
+            // Class and <style> identifier for the max width, unique per content element.
+            // The rule is built here, not in Fluid, where the braces would be parsed as an array.
+            'styleId' => $styleId,
+            'classes' => 'klimadashboard-embed' . ($maxWidth > 0 ? ' ' . $styleId : ''),
+            'style' => $maxWidth > 0 ? '.' . $styleId . '{max-width:' . $maxWidth . 'px;margin-inline:auto}' : '',
             'host' => (string)parse_url($baseUrl, PHP_URL_HOST),
             'privacyUrl' => $settings->getPrivacyUrl(),
             'origins' => implode(' ', $settings->getAllowedOrigins()),
